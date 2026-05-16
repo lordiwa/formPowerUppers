@@ -1,0 +1,55 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ============================================================
+    // Admin allowlist (server-side)
+    // ============================================================
+    // Para agregar/quitar admins: edita esta lista y redeploya con
+    //   firebase deploy --only firestore:rules
+    // Mantener en sync con VITE_ADMIN_EMAILS en el cliente.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() in [
+          'srparca@gmail.com'
+        ];
+    }
+
+    // ============================================================
+    // participants/{autoId} — check-in records
+    // ============================================================
+    match /participants/{docId} {
+
+      function isValidParticipant() {
+        return
+          request.resource.data.keys().hasAll([
+            'participantId', 'fullName', 'gamertag', 'birthDate',
+            'isAdult', 'games', 'consent', 'eventId', 'submittedAt'
+          ])
+          && request.resource.data.consent == true
+          && request.resource.data.eventId == 'budokan-2026'
+          && request.resource.data.participantId is string
+          && request.resource.data.participantId.matches('^PWR-[A-F0-9]{8}$')
+          && request.resource.data.fullName is string
+          && request.resource.data.fullName.size() >= 3
+          && request.resource.data.fullName.size() <= 120
+          && request.resource.data.gamertag is string
+          && request.resource.data.gamertag.size() >= 1
+          && request.resource.data.gamertag.size() <= 24
+          && request.resource.data.birthDate is string
+          && request.resource.data.birthDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && request.resource.data.isAdult is bool
+          && request.resource.data.games is list
+          && request.resource.data.games.size() >= 1
+          && request.resource.data.games.size() <= 7
+          && request.resource.data.submittedAt is string;
+      }
+
+      allow create: if isValidParticipant();
+      allow read:   if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}

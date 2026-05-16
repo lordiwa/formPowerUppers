@@ -1,0 +1,76 @@
+/* ============================================================
+   Design tokens — Poweruppers Budokan 2026
+   ============================================================
+   Mirror exact of the values in CLAUDE.md §5 and the HTML prototypes.
+   Do NOT hardcode colors elsewhere. Add new tokens here.
+   ============================================================ */
+
+:root {
+  /* Surfaces */
+  --bg:          #0a0a0a;
+  --surface:     #131313;
+  --surface-2:   #1a1a1a;
+  --border:      #262626;
+  --border-2:    #333333;
+
+  /* Text */
+  --text:        #fafafa;
+  --text-muted:  #a1a1aa;
+  --text-dim:    #71717a;
+
+  /* Brand */
+  --yellow:      #efc11e;
+  --yellow-dim:  #b8930e;
+
+  /* Feedback */
+  --danger:      #f87171;
+  --success:     #84cc16;
+
+  /* Type */
+  --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono:    "Space Mono", ui-monospace, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-display);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    radial-gradient(ellipse at top, rgba(239, 193, 30, 0.06), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
+  background-position: 0 0, 0 0, 0 0;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+/* Shared eyebrow style */
+.eyebrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--yellow);
+  margin: 8px 0 14px;
+}
+
+/* Shared footer note */
+.footer-note {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-top: 20px;
+}

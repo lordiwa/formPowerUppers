@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Check-in Poweruppers · Budokan 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg:          #0a0a0a;
+    --surface:     #131313;
+    --surface-2:  #1a1a1a;
+    --border:      #262626;
+    --border-2:   #333333;
+    --text:        #fafafa;
+    --text-muted:  #a1a1aa;
+    --text-dim:    #71717a;
+    --yellow:      #efc11e;  /* Poweruppers mostaza */
+    --yellow-dim:  #b8930e;
+    --danger:      #f87171;
+    --success:     #84cc16;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    /* Subtle grid texture */
+    background-image:
+      radial-gradient(ellipse at top, rgba(239,193,30,0.06), transparent 60%),
+      linear-gradient(rgba(255,255,255,0.012) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.012) 1px, transparent 1px);
+    background-size: 100% 100%, 32px 32px, 32px 32px;
+    background-position: 0 0, 0 0, 0 0;
+  }
+
+  /* ---- Page shell ---- */
+  .page {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  /* ---- Brand bar at top ---- */
+  .brand-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 0 4px;
+  }
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "Space Mono", ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--text);
+    text-transform: uppercase;
+  }
+  .brand-mark .bolt {
+    width: 18px; height: 18px;
+    background: var(--yellow);
+    color: #000;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0;
+    font-size: 12px;
+    font-weight: 900;
+  }
+  .brand-event {
+    font-family: "Space Mono", monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ---- Card ---- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0;
+    padding: 28px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  /* Yellow corner stripe accent */
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 24px;
+    width: 56px; height: 4px;
+    background: var(--yellow);
+    border-radius: 0;
+  }
+
+  /* ---- Header ---- */
+  .eyebrow {
+    display: inline-block;
+    font-family: "Space Mono", monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin: 8px 0 14px;
+  }
+  h1.title {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0 0 10px;
+  }
+  h1.title .accent { color: var(--yellow); }
+  p.subtitle {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin: 0 0 28px;
+    line-height: 1.55;
+  }
+
+  /* ---- Form primitives ---- */
+  .field { margin-bottom: 18px; }
+
+  label.field-label {
+    display: block;
+    font-family: "Space Mono", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .req { color: var(--yellow); margin-left: 4px; }
+  .hint {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+  .error-msg {
+    font-size: 12px;
+    color: var(--danger);
+    margin-top: 6px;
+    line-height: 1.4;
+    font-family: "Space Mono", monospace;
+    letter-spacing: 0.02em;
+  }
+
+  input[type="text"],
+  input[type="tel"],
+  input[type="date"] {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    font-size: 15px;
+    font-family: "Space Grotesk", sans-serif;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border-2);
+    border-radius: 0;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  input::placeholder { color: #52525b; }
+  input:focus {
+    border-color: var(--yellow);
+    box-shadow: 0 0 0 3px rgba(239,193,30,0.18);
+    background: #1f1f1f;
+  }
+  input.invalid { border-color: var(--danger); }
+  input.invalid:focus { box-shadow: 0 0 0 3px rgba(248,113,113,0.15); }
+
+  /* ---- Chip selector ---- */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    height: 38px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: "Space Grotesk", sans-serif;
+    background: var(--surface-2);
+    border: 1px solid var(--border-2);
+    color: var(--text-muted);
+    border-radius: 0;
+    cursor: pointer;
+    user-select: none;
+    transition: all .15s ease;
+  }
+  .chip:hover {
+    border-color: var(--yellow-dim);
+    color: var(--text);
+  }
+  .chip.selected {
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: #000;
+    font-weight: 700;
+  }
+  .chip.invalid { border-color: var(--danger); }
+
+  /* ---- Consent ---- */
+  .consent {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-2);
+    border-radius: 0;
+    transition: border-color .15s ease;
+  }
+  .consent.invalid { border-color: var(--danger); }
+  .consent input[type="checkbox"] {
+    flex: 0 0 auto;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    margin: 1px 0 0;
+    border: 1.5px solid var(--border-2);
+    border-radius: 0;
+    background: var(--bg);
+    cursor: pointer;
+    position: relative;
+    transition: all .15s ease;
+  }
+  .consent input[type="checkbox"]:hover { border-color: var(--yellow-dim); }
+  .consent input[type="checkbox"]:checked {
+    background: var(--yellow);
+    border-color: var(--yellow);
+  }
+  .consent input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    left: 5px; top: 1px;
+    width: 6px; height: 11px;
+    border: solid #000;
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+  }
+  .consent label {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.55;
+    cursor: pointer;
+  }
+  .consent .legal-tag {
+    display: inline-block;
+    font-family: "Space Mono", monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--yellow);
+    margin-top: 6px;
+  }
+
+  /* ---- Submit ---- */
+  button.submit {
+    width: 100%;
+    height: 54px;
+    margin-top: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: "Space Grotesk", sans-serif;
+    letter-spacing: 0.02em;
+    color: #000;
+    background: var(--yellow);
+    border: 0;
+    border-radius: 0;
+    cursor: pointer;
+    transition: background .15s ease, transform .08s ease, box-shadow .15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 0 0 0 rgba(239,193,30,0);
+  }
+  button.submit:hover:not(:disabled) {
+    background: #ffd428;
+    box-shadow: 0 0 32px rgba(239,193,30,0.25);
+  }
+  button.submit:active:not(:disabled) { transform: translateY(1px); }
+  button.submit:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.submit .arrow {
+    font-size: 18px;
+    line-height: 1;
+    transition: transform .2s ease;
+  }
+  button.submit:hover:not(:disabled) .arrow { transform: translateX(3px); }
+
+  .footer-note {
+    text-align: center;
+    font-family: "Space Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 20px;
+  }
+
+  /* ---- Success / Thank-you state ---- */
+  .success {
+    text-align: center;
+    padding: 36px 24px 28px;
+  }
+  .success::before { background: var(--yellow); height: 6px; }
+
+  .success-check {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 24px;
+    border-radius: 0;
+    background: var(--yellow);
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    font-weight: 900;
+    position: relative;
+  }
+  .success-check::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: 0;
+    border: 1.5px solid rgba(239,193,30,0.3);
+    animation: pulse 2.4s ease-out infinite;
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 0.9; }
+    100% { transform: scale(1.35); opacity: 0; }
+  }
+
+  .success .eyebrow { margin: 0 0 10px; }
+  .success h2 {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+  }
+  .success h2 .gt { color: var(--yellow); }
+  .success p.lead {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0 auto 24px;
+    max-width: 340px;
+  }
+  .id-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    background: var(--bg);
+    border: 1px solid var(--yellow);
+    border-radius: 0;
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--yellow);
+    margin-bottom: 28px;
+  }
+  .id-pill::before {
+    content: "ID";
+    font-size: 9px;
+    background: var(--yellow);
+    color: #000;
+    padding: 2px 6px;
+    border-radius: 0;
+    letter-spacing: 0.1em;
+  }
+
+  /* Next mission card */
+  .next-mission {
+    text-align: left;
+    background: var(--surface-2);
+    border: 1px solid var(--border-2);
+    border-radius: 0;
+    padding: 18px 18px 18px 22px;
+    margin: 0 0 20px;
+    position: relative;
+  }
+  .next-mission::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 16px; bottom: 16px;
+    width: 3px;
+    background: var(--yellow);
+    border-radius: 0;
+  }
+  .next-mission .label {
+    font-family: "Space Mono", monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin: 0 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .next-mission .label .dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--yellow);
+    box-shadow: 0 0 0 4px rgba(239,193,30,0.2);
+    animation: blink 1.6s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .next-mission h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .next-mission p {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .surprise {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin: 0 0 24px;
+    padding: 0 8px;
+  }
+  .surprise strong { color: var(--yellow); font-weight: 700; }
+
+  .ghost-btn {
+    background: transparent;
+    border: 1px solid var(--border-2);
+    color: var(--text-muted);
+    height: 40px;
+    padding: 0 20px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: "Space Mono", monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: 0;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .ghost-btn:hover {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--yellow-dim);
+  }
+</style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" data-presets="react">
+    const { useState, useMemo } = React;
+
+    /* ============================================================
+       DATA
+       ============================================================ */
+    const BLIZZARD_GAMES = [
+      "World of Warcraft",
+      "Overwatch",
+      "Diablo",
+      "Hearthstone",
+      "StarCraft",
+      "Heroes of the Storm",
+      "Warcraft",
+    ];
+
+    const GAME_SELECTION_MODE = "multi"; // "multi" | "single"
+
+    /* ============================================================
+       VALIDATION HELPERS
+       ============================================================ */
+    function parseDDMMYYYY(value) {
+      const m = value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (!m) return null;
+      const [_, dd, mm, yyyy] = m;
+      const d = parseInt(dd, 10);
+      const mo = parseInt(mm, 10);
+      const y = parseInt(yyyy, 10);
+      if (mo < 1 || mo > 12) return null;
+      if (d < 1 || d > 31) return null;
+      const date = new Date(y, mo - 1, d);
+      if (date.getFullYear() !== y || date.getMonth() !== mo - 1 || date.getDate() !== d) return null;
+      return date;
+    }
+
+    function isAdult(date) {
+      if (!date) return false;
+      const today = new Date();
+      let age = today.getFullYear() - date.getFullYear();
+      const mDiff = today.getMonth() - date.getMonth();
+      if (mDiff < 0 || (mDiff === 0 && today.getDate() < date.getDate())) age--;
+      return age >= 18;
+    }
+
+    function formatBirthInput(raw) {
+      const digits = raw.replace(/\D/g, "").slice(0, 8);
+      let out = digits;
+      if (digits.length > 4) out = digits.slice(0, 2) + "/" + digits.slice(2, 4) + "/" + digits.slice(4);
+      else if (digits.length > 2) out = digits.slice(0, 2) + "/" + digits.slice(2);
+      return out;
+    }
+
+    /* ============================================================
+       BRAND BAR
+       ============================================================ */
+    function BrandBar() {
+      return (
+        <div className="brand-bar">
+          <div className="brand-mark">
+            <span className="bolt">⚡</span>
+            <span>Poweruppers</span>
+          </div>
+          <div className="brand-event">Budokan Quito · 16–17 May</div>
+        </div>
+      );
+    }
+
+    /* ============================================================
+       FIELD COMPONENTS
+       ============================================================ */
+    function TextField({ id, label, required, value, onChange, error, placeholder, autoComplete, inputMode, maxLength }) {
+      return (
+        <div className="field">
+          <label htmlFor={id} className="field-label">
+            {label}{required && <span className="req">*</span>}
+          </label>
+          <input
+            id={id}
+            type="text"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={placeholder}
+            autoComplete={autoComplete}
+            inputMode={inputMode}
+            maxLength={maxLength}
+            className={error ? "invalid" : ""}
+          />
+          {error && <div className="error-msg">{error}</div>}
+        </div>
+      );
+    }
+
+    function BirthDateField({ value, onChange, error }) {
+      return (
+        <div className="field">
+          <label htmlFor="birth" className="field-label">
+            Fecha de nacimiento<span className="req">*</span>
+          </label>
+          <input
+            id="birth"
+            type="tel"
+            inputMode="numeric"
+            value={value}
+            onChange={(e) => onChange(formatBirthInput(e.target.value))}
+            placeholder="DD/MM/AAAA"
+            maxLength={10}
+            className={error ? "invalid" : ""}
+          />
+          {error
+            ? <div className="error-msg">{error}</div>
+            : <div className="hint">Formato día/mes/año.</div>}
+        </div>
+      );
+    }
+
+    function GameSelector({ value, onChange, error, mode }) {
+      const toggle = (game) => {
+        if (mode === "single") {
+          onChange([game]);
+        } else {
+          onChange(value.includes(game) ? value.filter(g => g !== game) : [...value, game]);
+        }
+      };
+      return (
+        <div className="field">
+          <label className="field-label">
+            Juego principal de Blizzard<span className="req">*</span>
+          </label>
+          <div className="chips" role="group" aria-label="Juegos">
+            {BLIZZARD_GAMES.map((g) => {
+              const selected = value.includes(g);
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  className={`chip ${selected ? "selected" : ""} ${error ? "invalid" : ""}`}
+                  aria-pressed={selected}
+                  onClick={() => toggle(g)}
+                >
+                  {g}
+                </button>
+              );
+            })}
+          </div>
+          {error
+            ? <div className="error-msg">{error}</div>
+            : <div className="hint">{mode === "single" ? "Selecciona uno." : "Puedes seleccionar varios."}</div>}
+        </div>
+      );
+    }
+
+    function ConsentField({ checked, onChange, error }) {
+      return (
+        <div className="field">
+          <div className={`consent ${error ? "invalid" : ""}`}>
+            <input
+              id="consent"
+              type="checkbox"
+              checked={checked}
+              onChange={(e) => onChange(e.target.checked)}
+            />
+            <label htmlFor="consent">
+              Acepto que mis datos sean recopilados para mi participación en la comunidad
+              y actividades.
+              <span className="legal-tag">CUMPLIMIENTO LOPDP · OBLIGATORIO</span>
+            </label>
+          </div>
+          {error && <div className="error-msg">{error}</div>}
+        </div>
+      );
+    }
+
+    /* ============================================================
+       FORM ROOT
+       ============================================================ */
+    function CheckInForm() {
+      const [fullName, setFullName] = useState("");
+      const [gamertag, setGamertag] = useState("");
+      const [birth, setBirth] = useState("");
+      const [games, setGames] = useState([]);
+      const [consent, setConsent] = useState(false);
+
+      const [errors, setErrors] = useState({});
+      const [submitted, setSubmitted] = useState(false);
+      const [participantId, setParticipantId] = useState(null);
+
+      const validate = () => {
+        const e = {};
+        if (!fullName.trim() || fullName.trim().length < 3) {
+          e.fullName = "Ingresa tu nombre completo.";
+        }
+        if (!gamertag.trim()) {
+          e.gamertag = "Ingresa tu apodo o gamertag.";
+        }
+        const date = parseDDMMYYYY(birth);
+        if (!birth) e.birth = "Ingresa tu fecha de nacimiento.";
+        else if (!date) e.birth = "Formato inválido. Usa DD/MM/AAAA.";
+        else if (date > new Date()) e.birth = "La fecha no puede estar en el futuro.";
+        if (games.length === 0) e.games = "Selecciona al menos un juego.";
+        if (!consent) e.consent = "Debes aceptar la política para continuar.";
+        return e;
+      };
+
+      const handleSubmit = (ev) => {
+        ev.preventDefault();
+        const e = validate();
+        setErrors(e);
+        if (Object.keys(e).length > 0) return;
+
+        const date = parseDDMMYYYY(birth);
+        const payload = {
+          fullName: fullName.trim(),
+          gamertag: gamertag.trim(),
+          birthDate: date.toISOString().slice(0, 10),
+          isAdult: isAdult(date),
+          games,
+          consent,
+          submittedAt: new Date().toISOString(),
+        };
+        console.log("[Poweruppers Check-in] payload →", payload);
+
+        const id = "PWR-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+        setParticipantId(id);
+        setSubmitted(true);
+      };
+
+      const resetForm = () => {
+        setFullName(""); setGamertag(""); setBirth("");
+        setGames([]); setConsent(false);
+        setErrors({}); setSubmitted(false); setParticipantId(null);
+      };
+
+      if (submitted) {
+        return (
+          <div className="card success" data-screen-label="02 Thank you">
+            <div className="success-check">✓</div>
+            <p className="eyebrow">// Check-in completo</p>
+            <h2>¡Gracias por inscribirte,<br/><span className="gt">{gamertag}</span>!</h2>
+            <p className="lead">
+              Ya eres parte de la comunidad Blizzholic en Budokan 2026.
+              Muestra este ID al staff para participar.
+            </p>
+            <div className="id-pill">{participantId}</div>
+
+            <div className="next-mission">
+              <p className="label"><span className="dot" />Misión activa ahora</p>
+              <h3>Murloc Training Camp</h3>
+              <p>Acércate a la tarima y únete al entrenamiento. El staff te indica cuándo es tu turno.</p>
+            </div>
+
+            <p className="surprise">
+              <strong>Te esperamos para más sorpresas</strong> durante el resto del evento.
+              Vamos a anunciar nuevas misiones y premios en tarima.
+            </p>
+
+            <button className="ghost-btn" onClick={resetForm}>Registrar a otra persona</button>
+          </div>
+        );
+      }
+
+      return (
+        <form className="card" onSubmit={handleSubmit} noValidate>
+          <p className="eyebrow">// Check-in Express</p>
+          <h1 className="title">Sal de la silla.<br/><span className="accent">Sube tu nivel.</span></h1>
+          <p className="subtitle">
+            Regístrate en menos de 30 segundos y entra a las misiones Poweruppers
+            dentro de Budokan 2026.
+          </p>
+
+          <TextField
+            id="fullName"
+            label="Nombre completo"
+            required
+            value={fullName}
+            onChange={setFullName}
+            placeholder="Ej. Goku Son"
+            autoComplete="name"
+            error={errors.fullName}
+          />
+
+          <TextField
+            id="gamertag"
+            label="Apodo / Gamertag"
+            required
+            value={gamertag}
+            onChange={setGamertag}
+            placeholder="Ej. KameHame99"
+            autoComplete="nickname"
+            maxLength={24}
+            error={errors.gamertag}
+          />
+
+          <BirthDateField
+            value={birth}
+            onChange={setBirth}
+            error={errors.birth}
+          />
+
+          <GameSelector
+            value={games}
+            onChange={setGames}
+            error={errors.games}
+            mode={GAME_SELECTION_MODE}
+          />
+
+          <ConsentField
+            checked={consent}
+            onChange={setConsent}
+            error={errors.consent}
+          />
+
+          <button type="submit" className="submit">
+            Entrar a la misión
+            <span className="arrow">→</span>
+          </button>
+
+          <p className="footer-note">Powered by Poweruppers</p>
+        </form>
+      );
+    }
+
+    /* ============================================================
+       MOUNT
+       ============================================================ */
+    function App() {
+      return (
+        <div className="page" data-screen-label="01 Check-in">
+          <BrandBar />
+          <CheckInForm />
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
